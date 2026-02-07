@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: complyforge
+  labels:
+    name: complyforge
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: complyforge-config
+  namespace: complyforge
+data:
+  ASPNETCORE_ENVIRONMENT: "Production"
+  database-name: "complyforge"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: complyforge-secrets
+  namespace: complyforge
+type: Opaque
+stringData:
+  postgresql-password: "postgres-production-password-change-me"
+  jwt-key: "ComplyForge-Super-Secret-Key-2024-Production-Min-32-Chars!"

@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ComplyForge Studio - Complete Testing Guide</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0ea5e9;
+            --primary-dark: #0284c7;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            line-height: 1.6;
+            color: #334155;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .header .subtitle {
+            font-size: 1.25rem;
+            opacity: 0.95;
+            font-weight: 300;
+        }
+
+        .nav {
+            background: var(--dark);
+            padding: 1rem 2rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-btn {
+            background: transparent;
+            color: white;
+            border: 2px solid transparent;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--primary);
+        }
+
+        .nav-btn.active {
+            background: var(--primary);
+        }
+
+        .content {
+            padding: 2rem;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            color: var(--dark);
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 3px solid var(--primary);
+        }
+
+        h3 {
+            color: var(--dark);
+            font-size: 1.5rem;
+            margin: 2rem 0 1rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .step-number {
+            background: var(--primary);
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        .card {
+            background: var(--light);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .code-block {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 1.5rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 1rem 0;
+            font-family: 'Consolas', monospace;
+            position: relative;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.75rem;
+        }
+
+        .alert {
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            border-left: 4px solid;
+        }
+
+        .alert-info {
+            background: #dbeafe;
+            border-color: var(--primary);
+            color: #1e40af;
+        }
+
+        .alert-success {
+            background: #dcfce7;
+            border-color: var(--success);
+            color: #166534;
+        }
+
+        .checklist {
+            list-style: none;
+        }
+
+        .checklist li {
+            padding: 0.75rem;
+            margin: 0.5rem 0;
+            background: white;
+            border-radius: 8px;
+            border: 2px solid var(--border);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .checklist li.checked {
+            background: #dcfce7;
+            border-color: var(--success);
+        }
+
+        .checklist li::before {
+            content: '☐';
+            font-size: 1.5rem;
+        }
+
+        .checklist li.checked::before {
+            content: '✓';
+            color: var(--success);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛡️ ComplyForge Studio</h1>
+            <p class="subtitle">Complete Testing Guide</p>
+        </div>
+
+        <div class="nav">
+            <button class="nav-btn active" onclick="showSection('setup')">Quick Start</button>
+            <button class="nav-btn" onclick="showSection('api')">API Testing</button>
+            <button class="nav-btn" onclick="showSection('frontend')">Frontend</button>
+            <button class="nav-btn" onclick="showSection('docker')">Docker</button>
+            <button class="nav-btn" onclick="showSection('k8s')">Kubernetes</button>
+            <button class="nav-btn" onclick="showSection('checklist')">Production</button>
+        </div>
+
+        <div class="content">
+            <div id="setup" class="section active">
+                <h2>🚀 Quick Start - Docker Compose</h2>
+                
+                <h3><span class="step-number">1</span> Prerequisites</h3>
+                <ul class="checklist">
+                    <li onclick="toggleCheck(this)">.NET 8 SDK</li>
+                    <li onclick="toggleCheck(this)">Node.js 18+</li>
+                    <li onclick="toggleCheck(this)">Docker & Docker Compose</li>
+                    <li onclick="toggleCheck(this)">PostgreSQL 16+ (or use Docker)</li>
+                </ul>
+
+                <div class="alert alert-info">
+                    ℹ️ <strong>Easiest start:</strong> Run everything with Docker Compose!
+                </div>
+
+                <h3><span class="step-number">2</span> Start All Services</h3>
+                <div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">Copy</button>cd "ComplyForge Studio"
+docker-compose up -d
+docker-compose ps</div>
+
+                <div class="alert alert-success">
+                    ✓ All services running? Frontend at <strong>http://localhost:3000</strong>
+                </div>
+
+                <h3><span class="step-number">3</span> Access Application</h3>
+                <table style="width: 100%; border-collapse: collapse; margin: 1rem 0;">
+                    <tr style="background: var(--light);">
+                        <th style="border: 1px solid var(--border); padding: 0.75rem; text-align: left; font-weight: 600;">Service</th>
+                        <th style="border: 1px solid var(--border); padding: 0.75rem; text-align: left; font-weight: 600;">URL</th>
+                        <th style="border: 1px solid var(--border); padding: 0.75rem; text-align: left; font-weight: 600;">Purpose</th>
+                    </tr>
+                    <tr>
+                        <td style="border: 1px solid var(--border); padding: 0.75rem;">Frontend</td>
+                        <td style="border: 1px solid var(--border); padding: 0.75rem;"><a href="http://localhost:3000" target="_blank">http://localhost:3000</a></td>
+                        <td style="border: 1px solid var(--border); padding: 0.75rem;">React SPA - Login, Dashboard, Rules, Violations, Reports</td>
+                    </tr>
+                    <tr style="background: var(--light);">
+                        <td style="border: 1px solid var(--border); padding: 0.75rem;">Backend API</td>
+                        <td style="border: 1px solid var(--border); padding: 0.75rem;"><a href="http://localhost:5000" target="_blank">http://localhost:5000</a></td>
+                        <td style="border: 1px solid var(--border); padding: 0.75rem;">RESTful API endpoints</td>
+                    </tr>
+                    <tr>
+                        <td style="border: 1px solid var(--border); padding: 0.75rem;">Swagger UI</td>
+                        <td style="border: 1px solid var(--border); padding: 0.75rem;"><a href="http://localhost:5000/swagger" target="_blank">http://localhost:5000/swagger</a></td>
+                        <td style="border: 1px solid var(--border); padding: 0.75rem;">API documentation & testing</td>
+                    </tr>
+                    <tr style="background: var(--light);">
+                        <td style="border: 1px solid var(--border); padding: 0.75rem;">Health Check</td>
+                        <td style="border: 1px solid var(--border); padding: 0.75rem;"><a href="http://localhost:5000/health" target="_blank">http://localhost:5000/health</a></td>
+                        <td style="border: 1px solid var(--border); padding: 0.75rem;">Backend status</td>
+                    </tr>
+                    <tr>
+                        <td style="border: 1px solid var(--border); padding: 0.75rem;">PostgreSQL</td>
+                        <td style="border: 1px solid var(--border); padding: 0.75rem;">localhost:5432</td>
+                        <td style="border: 1px solid var(--border); padding: 0.75rem;">Database (password: postgres)</td>
+                    </tr>
+                </table>
+
+                <h3><span class="step-number">3</span> Login to Application</h3>
+                <div class="card">
+                    <strong>Username:</strong> admin (or any username)<br/>
+                    <strong>Password:</strong> any password<br/>
+                    <em>Demo mode accepts any credentials</em>
+                </div>
+
+                <h3><span class="step-number">4</span> Test Flows</h3>
+                <ul class="checklist">
+                    <li onclick="toggleCheck(this)">Login to dashboard</li>
+                    <li onclick="toggleCheck(this)">View compliance rules (6 seeded: KYC-001, TXN-001, SUSP-001, CON-001, DATA-001, PROM-001)</li>
+                    <li onclick="toggleCheck(this)">View violations dashboard</li>
+                    <li onclick="toggleCheck(this)">Generate regulatory report (FICA/POPIA/SARB)</li>
+                    <li onclick="toggleCheck(this)">View Swagger API docs</li>
+                </ul>
+
+                <h3><span class="step-number">5</span> Cleanup</h3>
+                <div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">Copy</button># Stop services
+docker-compose down
+
+# Full cleanup (remove all data)
+docker-compose down -v</div>
+            </div>
+
+            <div id="api" class="section">
+                <h2>🔌 API Testing</h2>
+                
+                <h3>All Endpoints Require Authentication</h3>
+                <div class="alert alert-info">
+                    All endpoints (except /health) require a JWT Bearer token. The frontend login automatically stores this token.
+                </div>
+
+                <h3>Base URL</h3>
+                <div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">Copy</button>http://localhost:5000/api</div>
+
+                <h3>1️⃣ Health Check (No Auth)</h3>
+                <div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">Copy</button>curl http://localhost:5000/health
+
+# Response:
+# { "status": "Healthy" }</div>
+
+                <h3>2️⃣ Get All Compliance Rules</h3>
+                <div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">Copy</button>curl -H "Authorization: Bearer {token}" \
+  http://localhost:5000/api/ComplianceRules
+
+# Returns 6 seeded rules + any created via API</div>
+
+                <h3>3️⃣ Get Rules by Framework</h3>
+                <div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">Copy</button># Get FICA rules
+curl -H "Authorization: Bearer {token}" \
+  http://localhost:5000/api/ComplianceRules/framework/FICA
+
+# Supported: FICA, POPIA, SARB, FAIS, NCA</div>
+
+                <h3>4️⃣ Create New Rule</h3>
+                <div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">Copy</button>curl -X POST http://localhost:5000/api/ComplianceRules \
+  -H "Authorization: Bearer {token}" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "ruleCode": "TEST-001",
+    "ruleName": "Test Rule",
+    "description": "A test rule",
+    "framework": "FICA",
+    "severity": "High",
+    "ruleExpression": "{}",
+    "isActive": true,
+    "effectiveDate": "2024-01-01T00:00:00Z",
+    "expiryDate": "2099-12-31T00:00:00Z",
+    "createdBy": "admin"
+  }'</div>
+
+                <h3>5️⃣ Get Violations Dashboard</h3>
+                <div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">Copy</button">curl -H "Authorization: Bearer {token}" \
+  http://localhost:5000/api/Violations/dashboard
+
+# Returns aggregations:
+# - totalViolations
+# - openViolations, criticalViolations, resolvedViolations
+# - violationsByFramework, violationsBySeverity, violationsByStatus
+# - recentViolations (list of 10)</div>
+
+                <h3>6️⃣ Generate Regulatory Report</h3>
+                <div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">Copy</button>curl -X POST http://localhost:5000/api/Reports/generate \
+  -H "Authorization: Bearer {token}" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "framework": "FICA",
+    "periodStartDate": "2024-01-01T00:00:00Z",
+    "periodEndDate": "2024-12-31T23:59:59Z",
+    "generatedBy": "admin"
+  }'
+
+# Supported Frameworks:
+# FICA: Executive Summary, KYC Compliance, Transaction Monitoring
+# POPIA: Data Protection Overview, Consent Management, Breach Response
+# SARB: Reserve Bank Compliance, Prudential Requirements</div>
+
+                <h3>🔍 Using Swagger for Testing</h3>
+                <p>An easier way to test: Open <a href="http://localhost:5000/swagger" target="_blank">http://localhost:5000/swagger</a> and:</p>
+                <ol>
+                    <li>Click "Authorize" button at top</li>
+                    <li>Paste your JWT token (from frontend login: check localStorage.getItem('token'))</li>
+                    <li>Try endpoints directly from Swagger UI</li>
+                </ol>
+            </div>
+
+            <div id="frontend" class="section">
+                <h2>⚛️ Frontend Testing</h2>
+
+                <h3><span class="step-number">1</span> Login Page</h3>
+                <p>Navigate to http://localhost:3000</p>
+                <ul class="checklist">
+                    <li onclick="toggleCheck(this)">Username field visible</li>
+                    <li onclick="toggleCheck(this)">Password field visible</li>
+                    <li onclick="toggleCheck(this)">Submit button works</li>
+                    <li onclick="toggleCheck(this)">Enter "admin" / "password" and click Sign In</li>
+                </ul>
+
+                <h3><span class="step-number">2</span> Dashboard Page</h3>
+                <p>After login, should see dashboard:</p>
+                <ul class="checklist">
+                    <li onclick="toggleCheck(this)">Page title: "Compliance Dashboard"</li>
+                    <li onclick="toggleCheck(this)">Welcome message displays</li>
+                    <li onclick="toggleCheck(this)">Navigation menu visible (Dashboard, Rules, Violations, Reports)</li>
+                    <li onclick="toggleCheck(this)">Logout button accessible</li>
+                </ul>
+
+                <h3><span class="step-number">3</span> Compliance Rules Page</h3>
+                <p>Click "Rules" in navigation:</p>
+                <ul class="checklist">
+                    <li onclick="toggleCheck(this)">Page title: "Compliance Rules"</li>
+                    <li onclick="toggleCheck(this)">Description text displays</li>
+                    <li onclick="toggleCheck(this)">Ready for rule management UI integration</li>
+                </ul>
+
+                <h3><span class="step-number">4</span> Violations Page</h3>
+                <p>Click "Violations" in navigation:</p>
+                <ul class="checklist">
+                    <li onclick="toggleCheck(this)">Page title: "Compliance Violations"</li>
+                    <li onclick="toggleCheck(this)">Tracking description displays</li>
+                    <li onclick="toggleCheck(this)">Ready for violation dashboard integration</li>
+                </ul>
+
+                <h3><span class="step-number">5</span> Reports Page</h3>
+                <p>Click "Reports" in navigation:</p>
+                <ul class="checklist">
+                    <li onclick="toggleCheck(this)">Page title: "Regulatory Reports"</li>
+                    <li onclick="toggleCheck(this)">Generation description displays</li>
+                    <li onclick="toggleCheck(this)">Ready for report generation UI integration</li>
+                </ul>
+
+                <h3><span class="step-number">6</span> Logout Test</h3>
+                <p>Click logout button:</p>
+                <ul class="checklist">
+                    <li onclick="toggleCheck(this)">Token removed from localStorage</li>
+                    <li onclick="toggleCheck(this)">Redirected to login page</li>
+                    <li onclick="toggleCheck(this)">Cannot access protected routes directly</li>
+                </ul>
+
+                <h3>🔧 Browser DevTools Testing</h3>
+                <div class="card">
+                    <strong>Open F12 → Console and run:</strong>
+                    <div class="code-block" style="margin-top: 0.5rem;">
+<button class="copy-btn" onclick="copyCode(this)">Copy</button>// Check stored token
+localStorage.getItem('token')
+
+// Logout manually
+localStorage.removeItem('token')
+window.location.href = '/'
+
+// Check API URL (should proxy to http://localhost:5000/api)
+// Open Network tab and make a request</div>
+                </div>
+            </div>
+
+            <div id="docker" class="section">
+                <h2>🐳 Docker Deployment</h2>
+
+                <h3><span class="step-number">1</span> Start Services</h3>
+                <div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">Copy</button">docker-compose up -d</div>
+
+                <h3><span class="step-number">2</span> Check Status</h3>
+                <div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">Copy</button>docker-compose ps
+
+# Expected output:
+# NAME                  STATUS         
+# complyforge-postgres  Up (Healthy)   
+# complyforge-backend   Up (Healthy)   
+# complyforge-frontend  Up (Healthy)   
+# complyforge-nginx     Up             </div>
+
+                <h3><span class="step-number">3</span> View Logs</h3>
+                <div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">Copy</button"># All services
+docker-compose logs -f
+
+# Specific service
+docker-compose logs -f backend
+docker-compose logs -f frontend
+docker-compose logs -f postgres</div>
+
+                <h3><span class="step-number">4</span> Database Access</h3>
+                <div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">Copy</button>docker-compose exec postgres psql -U postgres -d complyforge
+
+# List tables
+\dt
+
+# View compliance rules
+SELECT * FROM "ComplianceRules";
+
+# Exit
+\q</div>
+
+                <h3><span class="step-number">5</span> Troubleshooting</h3>
+                <div class="card">
+                    <strong>Port already in use?</strong>
+                    <div class="code-block" style="margin-top: 0.5rem;">
+<button class="copy-btn" onclick="copyCode(this)">Copy</button"># Check what's using port 5000
+netstat -ano | findstr :5000
+
+# Kill process
+taskkill /PID <PID> /F
+
+# Or change docker-compose ports
+# Edit docker-compose.yml and change backend ports to 5001:5000</div>
+                </div>
+
+                <div class="card" style="margin-top: 1rem;">
+                    <strong>Backend can't connect to PostgreSQL?</strong>
+                    <div class="code-block" style="margin-top: 0.5rem;">
+<button class="copy-btn" onclick="copyCode(this)">Copy</button"># Check Connection String in docker-compose
+# Must be: postgresql://postgres:postgres@postgres:5432/complyforge
+
+# Restart services
+docker-compose down -v
+docker-compose up -d</div>
+                </div>
+
+                <h3><span class="step-number">6</span> Stop Services</h3>
+                <div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">Copy</button"># Stop (keep data)
+docker-compose stop
+
+# Start again
+docker-compose start
+
+# Remove (clear data)
+docker-compose down -v</div>
+            </div>
+
+            <div id="k8s" class="section">
+                <h2>☸️ Kubernetes Deployment</h2>
+
+                <h3><span class="step-number">1</span> Prerequisites</h3>
+                <ul class="checklist">
+                    <li onclick="toggleCheck(this)">Kubernetes cluster running (minikube, Docker Desktop K8s, EKS, AKS, GKE)</li>
+                    <li onclick="toggleCheck(this)">kubectl installed and configured</li>
+                    <li onclick="toggleCheck(this)">Docker images built and available</li>
+                </ul>
+
+                <h3><span class="step-number">2</span> Deploy Namespace & Secrets</h3>
+                <div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">Copy</button">kubectl apply -f infra/kubernetes/namespace.yaml</div>
+
+                <h3><span class="step-number">3</span> Deploy Database</h3>
+                <div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">Copy</button">kubectl apply -f infra/kubernetes/postgres-deployment.yaml
+
+# Wait for PostgreSQL to be ready
+kubectl wait --for=condition=ready pod -l app=postgres -n complyforge --timeout=300s</div>
+
+                <h3><span class="step-number">4</span> Deploy Backend & Frontend</h3>
+                <div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">Copy</button">kubectl apply -f infra/kubernetes/backend-deployment.yaml
+kubectl apply -f infra/kubernetes/frontend-deployment.yaml</div>
+
+                <h3><span class="step-number">5</span> Setup Ingress & Network Policies</h3>
+                <div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">Copy</button">kubectl apply -f infra/kubernetes/ingress.yaml
+kubectl apply -f infra/kubernetes/network-policy.yaml</div>
+
+                <h3><span class="step-number">6</span> Verify Deployment</h3>
+                <div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">Copy</button">kubectl get pods -n complyforge
+kubectl get svc -n complyforge
+kubectl get ingress -n complyforge</div>
+
+                <h3><span class="step-number">7</span> View Logs</h3>
+                <div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">Copy</button">kubectl logs -f deployment/backend -n complyforge
+kubectl logs -f deployment/frontend -n complyforge
+kubectl logs -f deployment/postgres -n complyforge</div>
+
+                <h3><span class="step-number">8</span> Access Application</h3>
+                <div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">Copy</button"># Get Ingress details
+kubectl get ingress -n complyforge
+
+# Access via hostname (may require /etc/hosts entry on Linux/Mac)
+# Windows: Add entry to C:\Windows\System32\drivers\etc\hosts
+# <EXTERNAL-IP> complyforge.local
+
+# Then access:
+# http://complyforge.local (Frontend)
+# http://complyforge.local/api (Backend)
+# http://complyforge.local/swagger (Swagger UI)</div>
+                </div>
+            </div>
+
+            <div id="checklist" class="section">
+                <h2>✅ Production Readiness Checklist</h2>
+
+                <h3>Code Quality ✓</h3>
+                <ul class="checklist">
+                    <li onclick="toggleCheck(this)">`dotnet build` succeeds with zero errors</li>
+                    <li onclick="toggleCheck(this)">`npm run build` succeeds with zero errors</li>
+                    <li onclick="toggleCheck(this)">All protected endpoints require authentication</li>
+                    <li onclick="toggleCheck(this)">Swagger API documentation complete</li>
+                    <li onclick="toggleCheck(this)">Input validation on all endpoints</li>
+                </ul>
+
+                <h3>Database ✓</h3>
+                <ul class="checklist">
+                    <li onclick="toggleCheck(this)">EF Core migrations generated and tested</li>
+                    <li onclick="toggleCheck(this)">Database indexes created on key fields</li>
+                    <li onclick="toggleCheck(this)">6 compliance rules seeded successfully</li>
+                    <li onclick="toggleCheck(this)">Foreign key constraints configured</li>
+                    <li onclick="toggleCheck(this)">Backup/restore procedures tested</li>
+                </ul>
+
+                <h3>Security ✓</h3>
+                <ul class="checklist">
+                    <li onclick="toggleCheck(this)">JWT secret > 32 characters</li>
+                    <li onclick="toggleCheck(this)">CORS policy restricted to allowed origins</li>
+                    <li onclick="toggleCheck(this)">Secrets stored in Kubernetes (not code)</li>
+                    <li onclick="toggleCheck(this)">SQL injection protection verified</li>
+                    <li onclick="toggleCheck(this)">Trivy security scan in CI/CD passing</li>
+                    <li onclick="toggleCheck(this)">Network policies restrict unauthorized traffic</li>
+                </ul>
+
+                <h3>Testing ✓</h3>
+                <ul class="checklist">
+                    <li onclick="toggleCheck(this)">Unit tests exist for core services</li>
+                    <li onclick="toggleCheck(this)">API integration tests passing</li>
+                    <li onclick="toggleCheck(this)">Frontend login flow tested</li>
+                    <li onclick="toggleCheck(this)">End-to-end workflow verified</li>
+                    <li onclick="toggleCheck(this)">Load testing performed (optional)</li>
+                </ul>
+
+                <h3>Deployment ✓</h3>
+                <ul class="checklist">
+                    <li onclick="toggleCheck(this)">Docker images build successfully</li>
+                    <li onclick="toggleCheck(this)">Docker Compose brings up full stack</li>
+                    <li onclick="toggleCheck(this)">Kubernetes manifests validated with kubectl</li>
+                    <li onclick="toggleCheck(this)">Health checks configured (readiness/liveness probes)</li>
+                    <li onclick="toggleCheck(this)">Resource limits prevent node overload</li>
+                    <li onclick="toggleCheck(this)">Rolling updates configured for zero downtime</li>
+                </ul>
+
+                <h3>Documentation ✓</h3>
+                <ul class="checklist">
+                    <li onclick="toggleCheck(this)">README.md explains project structure</li>
+                    <li onclick="toggleCheck(this)">API endpoints documented in Swagger</li>
+                    <li onclick="toggleCheck(this)">TESTING_AND_VERIFICATION.md complete</li>
+                    <li onclick="toggleCheck(this)">Deployment instructions clear</li>
+                    <li onclick="toggleCheck(this)">Environment variables documented</li>
+                    <li onclick="toggleCheck(this)">Troubleshooting guide provided</li>
+                </ul>
+
+                <h3>Monitoring & Logging ✓</h3>
+                <ul class="checklist">
+                    <li onclick="toggleCheck(this)">Structured logging enabled (Serilog)</li>
+                    <li onclick="toggleCheck(this)">Log levels configurable by component</li>
+                    <li onclick="toggleCheck(this)">Health check endpoint returns status</li>
+                    <li onclick="toggleCheck(this)">Request/response logging in place</li>
+                    <li onclick="toggleCheck(this)">Error tracking configured (optional)</li>
+                </ul>
+
+                <div class="alert alert-success" style="margin-top: 2rem;">
+                    <strong>🎉 All items checked? Your application is production-ready!</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showSection(id) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            const section = document.getElementById(id);
+            if (section) {
+                section.classList.add('active');
+            }
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            const buttons = document.querySelectorAll('.nav-btn');
+            buttons.forEach(b => {
+                if (b.getAttribute('onclick').includes(id)) {
+                    b.classList.add('active');
+                }
+            });
+        }
+
+        function toggleCheck(el) {
+            el.classList.toggle('checked');
+            // Save state to localStorage
+            const checker = {};
+            document.querySelectorAll('.checklist li').forEach((item, idx) => {
+                checker[idx] = item.classList.contains('checked');
+            });
+            localStorage.setItem('complyforge_checklist', JSON.stringify(checker));
+        }
+
+        function copyCode(btn) {
+            const code = btn.parentElement.textContent.replace('Copy', '').trim();
+            navigator.clipboard.writeText(code).then(() => {
+                const original = btn.textContent;
+                btn.textContent = 'Copied!';
+                btn.style.background = 'var(--success)';
+                setTimeout(() => {
+                    btn.textContent = original;
+                    btn.style.background = '';
+                }, 2000);
+            });
+        }
+
+        // Load saved checklist state
+        window.addEventListener('DOMContentLoaded', () => {
+            const saved = localStorage.getItem('complyforge_checklist');
+            if (saved) {
+                const checker = JSON.parse(saved);
+                document.querySelectorAll('.checklist li').forEach((item, idx) => {
+                    if (checker[idx]) {
+                        item.classList.add('checked');
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

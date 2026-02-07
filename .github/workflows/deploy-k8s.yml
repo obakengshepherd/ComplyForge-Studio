@@ -1,0 +1,57 @@
+name: Deploy to Kubernetes
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: Deploy to Kubernetes
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up kubectl
+      uses: azure/setup-kubectl@v3
+      with:
+        version: 'v1.28.0'
+    
+    - name: Configure kubeconfig
+      run: |
+        mkdir -p $HOME/.kube
+        echo "${{ secrets.KUBE_CONFIG }}" | base64 -d > $HOME/.kube/config
+        chmod 600 $HOME/.kube/config
+    
+    - name: Create namespace
+      run: kubectl apply -f infra/kubernetes/namespace.yaml
+    
+    - name: Deploy PostgreSQL
+      run: kubectl apply -f infra/kubernetes/postgres-deployment.yaml
+    
+    - name: Wait for PostgreSQL
+      run: kubectl wait --for=condition=ready pod -l app=postgres -n complyforge --timeout=300s
+    
+    - name: Deploy Backend
+      run: kubectl apply -f infra/kubernetes/backend-deployment.yaml
+    
+    - name: Deploy Frontend
+      run: kubectl apply -f infra/kubernetes/frontend-deployment.yaml
+    
+    - name: Apply Ingress
+      run: kubectl apply -f infra/kubernetes/ingress.yaml
+    
+    - name: Apply Network Policies
+      run: kubectl apply -f infra/kubernetes/network-policy.yaml
+    
+    - name: Check deployment status
+      run: |
+        kubectl get deployments -n complyforge
+        kubectl get services -n complyforge
+        kubectl get pods -n complyforge
+    
+    - name: Verify services are ready
+      run: |
+        kubectl wait --for=condition=ready pod -l app=backend -n complyforge --timeout=300s
+        kubectl wait --for=condition=ready pod -l app=frontend -n complyforge --timeout=300s

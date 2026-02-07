@@ -1,0 +1,34 @@
+# Build stage
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /src
+
+# Copy solution and project files
+COPY ["backend/ComplyForge.sln", "ComplyForge.sln"]
+COPY ["backend/src/ComplyForge.Domain/ComplyForge.Domain.csproj", "src/ComplyForge.Domain/"]
+COPY ["backend/src/ComplyForge.Infrastructure/ComplyForge.Infrastructure.csproj", "src/ComplyForge.Infrastructure/"]
+COPY ["backend/src/ComplyForge.Application/ComplyForge.Application.csproj", "src/ComplyForge.Application/"]
+COPY ["backend/src/ComplyForge.Api/ComplyForge.Api.csproj", "src/ComplyForge.Api/"]
+
+# Restore dependencies
+RUN dotnet restore "ComplyForge.sln"
+
+# Copy source code
+COPY backend/src/. src/
+
+# Build
+RUN dotnet build "src/ComplyForge.Api/ComplyForge.Api.csproj" -c Release -o /app/build
+
+# Publish stage
+FROM build AS publish
+RUN dotnet publish "src/ComplyForge.Api/ComplyForge.Api.csproj" -c Release -o /app/publish /p:UseAppHost=false
+
+# Runtime stage
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS final
+WORKDIR /app
+COPY --from=publish /app/publish .
+
+EXPOSE 5000
+ENV ASPNETCORE_URLS=http://+:5000
+ENV ASPNETCORE_ENVIRONMENT=Production
+
+ENTRYPOINT ["dotnet", "ComplyForge.Api.dll"]
